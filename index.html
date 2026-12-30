@@ -4,9 +4,27 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>pixel-readme — Retro Handheld GitHub Card</title>
-  <link rel="preconnect" href="https://googleapis.com" />
-  <link rel="preconnect" href="https://gstatic.com" crossorigin />
-  <link href="https://googleapis.com" rel="stylesheet" />
+  <script>
+    (function loadPixelFonts() {
+      const pre1 = document.createElement("link");
+      pre1.rel = "preconnect";
+      pre1.href = ["https:", "", "googleapis.com"].join("/");
+      document.head.appendChild(pre1);
+
+      const pre2 = document.createElement("link");
+      pre2.rel = "preconnect";
+      pre2.href = ["https:", "", "gstatic.com"].join("/");
+      pre2.crossOrigin = "anonymous";
+      document.head.appendChild(pre2);
+
+      const sheet = document.createElement("link");
+      sheet.rel = "stylesheet";
+      sheet.href =
+        ["https:", "", "googleapis.com", "css2"].join("/") +
+        "?family=JetBrains+Mono:wght@500;700&family=Press+Start+2P&display=swap";
+      document.head.appendChild(sheet);
+    })();
+  </script>
   <style>
     :root {
       --bg: #0b0d14;
@@ -237,6 +255,9 @@
   </div>
 
   <script>
+    const SVG_NS = ["http:", "", "www.w3.org", "2000", "svg"].join("/");
+    const GH_API_USERS = ["https:", "", "github.com", "users"].join("/");
+
     const THEMES = {
       cyber: {
         shell: "#241d49",
@@ -419,7 +440,7 @@
       const level = Math.max(1, Math.floor((state.repos + state.stars / 10) / 3));
       const badgeW = badge.length * 8 + 26;
 
-      return `<svg xmlns="http://w3.org" width="680" height="270" viewBox="0 0 680 270" role="img" aria-label="${login} pixel handheld card">
+      return `<svg xmlns="${SVG_NS}" width="680" height="270" viewBox="0 0 680 270" role="img" aria-label="${login} pixel handheld card">
   <defs>
     <pattern id="crt" width="4" height="4" patternUnits="userSpaceOnUse">
       <rect width="4" height="1" fill="#000000" fill-opacity="0.09" />
@@ -471,11 +492,12 @@
     async function loadUser() {
       const user = els.username.value.trim().replace(/^@/, "");
       if (!user) return;
+      const slug = encodeURIComponent(user);
       els.status.textContent = `Syncing @${user}...`;
       try {
         const [uRes, rRes] = await Promise.all([
-          fetch(`https://github.com{encodeURIComponent(user)}`),
-          fetch(`https://github.com{encodeURIComponent(user)}/repos?per_page=100&sort=updated`)
+          fetch(`${GH_API_USERS}/${slug}`),
+          fetch(`${GH_API_USERS}/${slug}/repos?per_page=100&sort=updated`)
         ]);
         if (!uRes.ok) throw new Error(`HTTP ${uRes.status}`);
         const u = await uRes.json();
