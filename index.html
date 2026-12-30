@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pixel-readme — Retro GitHub Profile SVG Generator</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --panel: #191d26;
+      --border: #31384a;
+      --text: #eef2ff;
+      --muted: #98a2b3;
+      --accent: #8bac0f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px),
+        var(--bg);
+      background-size: 24px 24px;
+      color: var(--text);
+      padding: 28px 16px 48px;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      letter-spacing: 1px;
+    }
+    .lead {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 3px solid var(--border);
+      box-shadow: 6px 6px 0 #08090c;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    input, select, button {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      padding: 10px 12px;
+      border: 2px solid var(--border);
+      background: #0f1218;
+      color: var(--text);
+      border-radius: 0;
+    }
+    button {
+      cursor: pointer;
+      background: var(--accent);
+      color: #0f1406;
+      border-color: #c7e65a;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    button.secondary {
+      background: #232936;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    button:active {
+      transform: translate(2px, 2px);
+    }
+    .preview {
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+      background: #0c0e13;
+      border: 2px dashed var(--border);
+      overflow-x: auto;
+    }
+    .preview svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .actions button {
+      width: auto;
+    }
+    pre {
+      margin: 12px 0 0;
+      padding: 12px;
+      background: #0c0e13;
+      border: 2px solid var(--border);
+      color: #b8f28a;
+      font-size: 12px;
+      overflow-x: auto;
+    }
+    .status {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    @media (max-width: 720px) {
+      .controls {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>PIXEL-README // SVG CARD</h1>
+    <p class="lead">Generate a retro pixel-art GitHub profile card SVG right in your browser.</p>
+
+    <div class="card">
+      <div class="controls">
+        <div>
+          <label for="username">GitHub Username</label>
+          <input id="username" type="text" value="octocat" placeholder="e.g. torvalds" />
+        </div>
+        <div>
+          <label for="theme">Palette</label>
+          <select id="theme">
+            <option value="gameboy">Game Boy</option>
+            <option value="amber">CRT Amber</option>
+            <option value="cyber">Cyber Night</option>
+            <option value="pastel">Pastel Pixel</option>
+          </select>
+        </div>
+        <div>
+          <label for="badge">Status Tag</label>
+          <input id="badge" type="text" maxlength="16" value="BUILDING" />
+        </div>
+        <button id="generateBtn" type="button">LOAD</button>
+      </div>
+      <div id="status" class="status">Showing preview data. Click LOAD to fetch live GitHub stats.</div>
+    </div>
+
+    <div class="card">
+      <div id="preview" class="preview"></div>
+      <div class="actions">
+        <button id="downloadBtn" type="button">Download SVG</button>
+        <button id="copySvgBtn" class="secondary" type="button">Copy SVG Code</button>
+        <button id="copyMdBtn" class="secondary" type="button">Copy Markdown</button>
+      </div>
+      <pre id="snippet"></pre>
+    </div>
+  </div>
+
+  <script>
+    const THEMES = {
+      gameboy: {
+        outer: "#0f380f",
+        bezel: "#306230",
+        screen: "#9bbc0f",
+        panel: "#8bac0f",
+        ink: "#0f380f",
+        sub: "#306230",
+        accent: "#0f380f",
+        barBg: "#306230",
+        barFill: "#0f380f"
+      },
+      amber: {
+        outer: "#160d04",
+        bezel: "#472909",
+        screen: "#211203",
+        panel: "#311b05",
+        ink: "#ffb000",
+        sub: "#d18b00",
+        accent: "#ffd166",
+        barBg: "#472909",
+        barFill: "#ffb000"
+      },
+      cyber: {
+        outer: "#0d0821",
+        bezel: "#2a1b5e",
+        screen: "#140d33",
+        panel: "#20154d",
+        ink: "#5ef2ff",
+        sub: "#c792ea",
+        accent: "#ff5ca8",
+        barBg: "#2a1b5e",
+        barFill: "#ff5ca8"
+      },
+      pastel: {
+        outer: "#4b4453",
+        bezel: "#847996",
+        screen: "#fff4e6",
+        panel: "#f3dff2",
+        ink: "#3b3054",
+        sub: "#6d597a",
+        accent: "#e56b6f",
+        barBg: "#d8c2dc",
+        barFill: "#e56b6f"
+      }
+    };
+
+    const state = {
+      login: "octocat",
+      name: "The Octocat",
+      repos: 8,
+      followers: 15200,
+      stars: 420,
+      topLang: "JavaScript",
+      badge: "BUILDING"
+    };
+
+    const els = {
+      username: document.getElementById("username"),
+      theme: document.getElementById("theme"),
+      badge: document.getElementById("badge"),
+      generateBtn: document.getElementById("generateBtn"),
+      downloadBtn: document.getElementById("downloadBtn"),
+      copySvgBtn: document.getElementById("copySvgBtn"),
+      copyMdBtn: document.getElementById("copyMdBtn"),
+      preview: document.getElementById("preview"),
+      snippet: document.getElementById("snippet"),
+      status: document.getElementById("status")
+    };
+
+    function esc(str) {
+      return String(str).replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&apos;"
+      })[ch]);
+    }
+
+    function fmtNum(n) {
+      if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+      return String(n);
+    }
+
+    function buildPixelSprite(color, accent) {
+      const rows = [
+        "..111111..",
+        ".11111111.",
+        "1122112211",
+        "1122112211",
+        "1111111111",
+        "1112222111",
+        ".11111111.",
+        "..11..11.."
+      ];
+      let rects = "";
+      rows.forEach((row, y) => {
+        for (let x = 0; x < row.length; x++) {
+          const ch = row[x];
+          if (ch === ".") continue;
+          const fill = ch === "2" ? accent : color;
+          rects += `<rect x="${44 + x * 6}" y="${58 + y * 6}" width="6" height="6" fill="${fill}" />`;
+        }
+      });
+      return rects;
+    }
+
+    function generateSvg() {
+      const t = THEMES[els.theme.value] || THEMES.gameboy;
+      const login = esc(state.login.slice(0, 18));
+      const name = esc((state.name || state.login).slice(0, 22));
+      const badge = esc((els.badge.value.trim() || "ONLINE").toUpperCase().slice(0, 14));
+      const topLang = esc((state.topLang || "CODE").slice(0, 14));
+      const xp = Math.min(100, Math.max(12, Math.round((state.repos * 4 + state.stars) % 100)));
+      const barWidth = Math.round((480 * xp) / 100);
+      const level = Math.max(1, Math.floor((state.repos + state.stars / 10) / 3));
+
+      return `<svg xmlns="http://w3.org" width="600" height="250" viewBox="0 0 600 250" role="img" aria-label="${login} pixel GitHub card">
+  <defs>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#000000" fill-opacity="0.08" />
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="600" height="250" fill="${t.outer}" />
+  <rect x="10" y="10" width="580" height="230" fill="${t.bezel}" />
+  <rect x="20" y="20" width="560" height="210" fill="${t.screen}" />
+  <rect x="34" y="42" width="80" height="80" fill="${t.panel}" stroke="${t.ink}" stroke-width="4" />
+  ${buildPixelSprite(t.ink, t.accent)}
+  <text x="132" y="64" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" font-weight="700" fill="${t.ink}">${name}</text>
+  <text x="132" y="88" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="${t.sub}">@${login}  //  LVL ${level}</text>
+  <rect x="132" y="100" width="${badge.length * 9 + 22}" height="22" fill="${t.accent}" />
+  <text x="143" y="115" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="${t.screen}">${badge}</text>
+  <rect x="34" y="138" width="124" height="44" fill="${t.panel}" stroke="${t.ink}" stroke-width="3" />
+  <rect x="168" y="138" width="124" height="44" fill="${t.panel}" stroke="${t.ink}" stroke-width="3" />
+  <rect x="302" y="138" width="124" height="44" fill="${t.panel}" stroke="${t.ink}" stroke-width="3" />
+  <rect x="436" y="138" width="130" height="44" fill="${t.panel}" stroke="${t.ink}" stroke-width="3" />
+  <text x="44" y="154" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10" fill="${t.sub}">REPOS</text>
+  <text x="44" y="173" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="700" fill="${t.ink}">${fmtNum(state.repos)}</text>
+  <text x="178" y="154" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10" fill="${t.sub}">STARS</text>
+  <text x="178" y="173" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="700" fill="${t.ink}">${fmtNum(state.stars)}</text>
+  <text x="312" y="154" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10" fill="${t.sub}">FOLLOWERS</text>
+  <text x="312" y="173" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="700" fill="${t.ink}">${fmtNum(state.followers)}</text>
+  <text x="446" y="154" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10" fill="${t.sub}">MAIN LANG</text>
+  <text x="446" y="173" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" font-weight="700" fill="${t.ink}">${topLang}</text>
+  <text x="34" y="201" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="${t.ink}">XP ${xp}%</text>
+  <rect x="86" y="191" width="480" height="14" fill="${t.barBg}" />
+  <rect x="86" y="191" width="${barWidth}" height="14" fill="${t.barFill}" />
+  <rect x="20" y="20" width="560" height="210" fill="url(#scan)" />
+</svg>`;
+    }
+
+    function render() {
+      const svg = generateSvg();
+      els.preview.innerHTML = svg;
+      els.snippet.textContent = `![${state.login} pixel card](./pixel-card.svg)`;
+    }
+
+    async function loadUser() {
+      const user = els.username.value.trim().replace(/^@/, "");
+      if (!user) return;
+      els.status.textContent = `Fetching @${user} from GitHub...`;
+      try {
+        const [uRes, rRes] = await Promise.all([
+          fetch(`https://github.com{encodeURIComponent(user)}`),
+          fetch(`https://github.com{encodeURIComponent(user)}/repos?per_page=100&sort=updated`)
+        ]);
+        if (!uRes.ok) throw new Error(`GitHub returned ${uRes.status}`);
+        const u = await uRes.json();
+        const repos = rRes.ok ? await rRes.json() : [];
+        let stars = 0;
+        const langCount = {};
+        if (Array.isArray(repos)) {
+          repos.forEach((repo) => {
+            stars += repo.stargazers_count || 0;
+            if (repo.language) {
+              langCount[repo.language] = (langCount[repo.language] || 0) + 1;
+            }
+          });
+        }
+        const topLang = Object.entries(langCount).sort((a, b) => b[1] - a[1])[0]?.[0] || "Polyglot";
+        state.login = u.login || user;
+        state.name = u.name || u.login || user;
+        state.repos = u.public_repos ?? 0;
+        state.followers = u.followers ?? 0;
+        state.stars = stars;
+        state.topLang = topLang;
+        els.status.textContent = `Loaded @${state.login}. Download pixel-card.svg and upload it to your profile repo.`;
+      } catch (err) {
+        state.login = user;
+        state.name = user;
+        els.status.textContent = `Could not reach GitHub API (${err.message}); showing local preview for @${user}.`;
+      }
+      render();
+    }
+
+    els.generateBtn.addEventListener("click", loadUser);
+    els.username.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") loadUser();
+    });
+    els.theme.addEventListener("change", render);
+    els.badge.addEventListener("input", render);
+
+    els.downloadBtn.addEventListener("click", () => {
+      const blob = new Blob([generateSvg()], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "pixel-card.svg";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    els.copySvgBtn.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(generateSvg());
+      els.status.textContent = "Copied raw SVG markup.";
+    });
+
+    els.copyMdBtn.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(els.snippet.textContent);
+      els.status.textContent = "Copied Markdown snippet.";
+    });
+
+    render();
+  </script>
+</body>
+</html>
